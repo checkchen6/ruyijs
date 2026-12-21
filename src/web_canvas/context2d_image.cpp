@@ -74,12 +74,11 @@ bool GetImageData(JSContext* cx, unsigned argc, JS::Value* vp) {
             if (alpha == 0) out[0] = out[1] = out[2] = 0;
             continue;
           }
-          // Firefox Swizzle.cpp UnpremultiplyFallback: truncating integer division.
-          // ruyijs 0.4.5 reciprocal 法 + 0x8000 四舍五入仍比 Firefox 大 1（如 rgba(128,0,255,0.5)
-          // → premultiplied R=64 → reciprocal 给 128, Firefox 截断除法给 127）。
-          // 改为和 Firefox 完全一致的 (c*255)/alpha 截断（无半值舍入）。
+          // Firefox Swizzle.cpp UnpremultiplyChunkFallback: 8.16 reciprocal table
+          // rounds the product — (c * reciprocal + 0x8000) >> 16.
+          const uint32_t reciprocal = 0xFF00FFu / alpha;
           for (int channel = 0; channel < 3; ++channel) {
-            out[channel] = uint8_t(std::min(255u, uint32_t(pixel[channel]) * 255u / alpha));
+            out[channel] = uint8_t((uint32_t(pixel[channel]) * reciprocal + 0x8000u) >> 16);
           }
           out[3] = uint8_t(alpha);
         }

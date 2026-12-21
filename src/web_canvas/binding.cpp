@@ -87,8 +87,7 @@ std::string PixelsOf(JSContext* cx, CanvasBinding* binding) {
     }
     for (size_t channel = 0; channel < 3; ++channel) {
       const unsigned value = uint8_t(bytes[index + channel]);
-      // Firefox Swizzle.cpp: truncating division, no rounding bias.
-      bytes[index + channel] = char(std::min(255u, value * 255u / alpha));
+      bytes[index + channel] = char((value * 255u + alpha / 2) / alpha);
     }
   }
   // ImageEncoder::ExtractDataInternal: the encoder input is perturbed after

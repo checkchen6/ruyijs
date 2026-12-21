@@ -82,3 +82,7 @@ __pycache__/
 *.swp
 .DS_Store
 Thumbs.db
+
+diag/ruyijs-windows/
+diag/*.zip
+
