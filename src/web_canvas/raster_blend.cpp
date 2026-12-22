@@ -70,3 +70,5 @@ uint8_t Blitter::MixAlpha(uint8_t srcAlpha, uint8_t dstAlpha) const {
   }
 }
 }  // namespace ruyijs::web_canvas::raster
+
+// build trigger
