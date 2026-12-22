@@ -115,7 +115,7 @@ jobs:
     name: ruyijs (Windows)
     needs: firefox-windows
     if: always()
-    runs-on: windows-2022
+    runs-on: windows-2025
     timeout-minutes: 240
     steps:
       - name: Prepare runner
@@ -149,29 +149,11 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Restore Skia and NSS
-        id: skia-cache
         uses: actions/cache/restore@v4
         with:
           path: obj/firefox-parts
           key: firefox-browser-windows-${{ steps.firefox.outputs.sha }}-${{ hashFiles('ci/firefox/windows/mozconfig.browser', 'ci/firefox/*') }}
-          fail-on-cache-miss: false
-
-      - name: Download pre-built Skia/NSS from upstream (cache miss fallback)
-        if: steps.skia-cache.outputs.cache-hit != 'true'
-        run: |
-          Write-Host "Cache miss for firefox-parts, downloading from upstream v0.4.5 release..."
-          $ProgressPreference = 'SilentlyContinue'
-          $url = "https://github.com/cutetailbud/ff-ruyijs/releases/download/v0.4.5/ruyijs-runtime-0.4.5-win-amd64.zip"
-          Invoke-WebRequest $url -OutFile runtime.zip
-          Expand-Archive runtime.zip -DestinationPath runtime-extracted
-          # 从 runtime 里提取 Skia/NSS 相关的 obj
-          # ruyijs build.py 需要 --firefox-gfx-obj 指向含 gfx/skia objects 的目录
-          # upstream runtime 包含编好的 mozglue.dll 和 nss 库,放到 obj/firefox-parts
-          New-Item -ItemType Directory -Force obj/firefox-parts/dist/bin | Out-Null
-          if (Test-Path runtime-extracted/dist) {
-            Copy-Item runtime-extracted/dist/* obj/firefox-parts/dist/bin/ -Recurse -Force
-          }
-          Write-Host "Fallback: using upstream v0.4.5 runtime as firefox-parts base"
+          fail-on-cache-miss: true
 
       - name: Install MozillaBuild
         run: |
@@ -193,11 +175,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-
-      - name: Set up MSVC environment
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
 
       - name: Build js.exe and ruyijs_client.dll
         run: |
