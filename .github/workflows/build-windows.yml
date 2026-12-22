@@ -22,7 +22,7 @@ defaults:
 jobs:
   firefox-windows:
     name: Firefox ${{ matrix.part }} (Windows)
-    runs-on: windows-2025
+    runs-on: windows-2022
     timeout-minutes: 330
     strategy:
       fail-fast: false
@@ -115,7 +115,7 @@ jobs:
     name: ruyijs (Windows)
     needs: firefox-windows
     if: always()
-    runs-on: windows-2025
+    runs-on: windows-2022
     timeout-minutes: 240
     steps:
       - name: Prepare runner
