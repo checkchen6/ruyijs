@@ -195,22 +195,13 @@ jobs:
           python-version: "3.13"
 
       - name: Build js.exe and ruyijs_client.dll
+        shell: cmd
         run: |
-          # 初始化 MSVC 编译环境(windows-2022 runner 需要显式调 vcvarsall)
-          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-          $vcvars = Join-Path $vsPath "VC\Auxiliary\Build\vcvars64.bat"
-          if (Test-Path $vcvars) {
-            Write-Host "Initializing MSVC from $vcvars"
-            cmd /c "`"$vcvars`" && set" | ForEach-Object {
-              if ($_ -match "^(\w+)=(.*)$") { [Environment]::SetEnvironmentVariable($matches[1], $matches[2], "Process") }
-            }
-          } else {
-            Write-Host "WARNING: vcvars64.bat not found at $vcvars"
-          }
-          Write-Host "INCLUDE=$env:INCLUDE"
-          python tools/build.py --donor-obj obj/js --toolchain-bin "$env:MOZBUILD_STATE_PATH\clang\bin" --firefox-gfx-obj obj/firefox-parts
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Get-ChildItem dist | Format-Table Name, Length
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          echo INCLUDE=%INCLUDE%
+          python tools/build.py --donor-obj obj/js --toolchain-bin "%MOZBUILD_STATE_PATH%\clang\bin" --firefox-gfx-obj obj/firefox-parts
+          if errorlevel 1 exit /b %errorlevel%
+          dir dist
 
       - name: Assemble the runtime archive
         run: |
