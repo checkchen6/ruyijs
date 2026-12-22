@@ -194,19 +194,16 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Set up MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
       - name: Build js.exe and ruyijs_client.dll
-        shell: cmd
         run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          echo INCLUDE is: %INCLUDE:~0,80%...
-          echo LIB is: %LIB:~0,80%...
-          where python
-          set INCLUDE=%INCLUDE%
-          set LIB=%LIB%
-          set LIBPATH=%LIBPATH%
-          "%pythonLocation%\python.exe" tools/build.py --donor-obj obj/js --toolchain-bin "%MOZBUILD_STATE_PATH%\clang\bin" --firefox-gfx-obj obj/firefox-parts --vs-root "%VSINSTALLDIR%"
-          if errorlevel 1 exit /b %errorlevel%
-          dir dist
+          python tools/build.py --donor-obj obj/js --toolchain-bin "$env:MOZBUILD_STATE_PATH\clang\bin" --firefox-gfx-obj obj/firefox-parts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist | Format-Table Name, Length
 
       - name: Assemble the runtime archive
         run: |
